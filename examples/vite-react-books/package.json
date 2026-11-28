@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "dev:demo": "demo-mode run -- vite"
+    "dev:demo": "demo-mode run -- vite",
+    "dev:demo:empty": "demo-mode run --scenario empty -- vite"
   },
   "dependencies": {
     "react": "^19.0.0",

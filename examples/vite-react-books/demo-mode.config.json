@@ -1,0 +1,4 @@
+{
+  "$schema": "./node_modules/demo-mode/schema.json",
+  "apiEnvVar": "VITE_API_URL"
+}

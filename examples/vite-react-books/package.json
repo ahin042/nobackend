@@ -1,0 +1,19 @@
+{
+  "name": "example-vite-react-books",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "dev:demo": "demo-mode run -- vite"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "demo-mode": "file:../..",
+    "vite": "^8.4.0"
+  }
+}

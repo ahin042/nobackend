@@ -1,0 +1,14 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/books",
+      "body": [
+        { "id": 1, "title": "클린 코드", "price": 33000 },
+        { "id": 2, "title": "토비의 스프링", "price": 40000 }
+      ]
+    },
+    { "method": "GET", "path": "/books", "scenario": "empty", "body": [] },
+    { "method": "GET", "path": "/books/error", "status": 500, "bodyFile": "errors/server-error.json" }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "example-node-script",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "demo": "demo-mode run -- node index.js"
+  },
+  "devDependencies": {
+    "demo-mode": "file:../.."
+  }
+}

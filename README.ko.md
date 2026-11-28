@@ -12,6 +12,25 @@ npx demo-mode run
 
 [English README](README.md)
 
+## Claude Code에서 쓰기: `/nobackend`
+
+스킬을 한 번 설치한 뒤, 프로젝트 폴더에서 Claude Code를 열고 `/nobackend`를 입력하세요.
+
+```
+git clone <이 저장소> && cd <이 저장소>
+npm ci && npm run build
+npm run install-skill            # ~/.claude/skills/nobackend 에 설치
+```
+
+프로젝트 폴더에서 `npm run install-skill -- --project`를 실행하면 그 프로젝트의 `.claude/skills/`에 설치합니다. Claude Code 목록에 `/nobackend`가 안 보이면 `/reload-skills`를 실행하세요.
+
+`/nobackend`가 하는 일:
+- **설정이 있으면:** 샘플 API 응답으로 앱을 실행하고, 앱 주소와 `/__demo` 페이지 주소를 알려 줍니다.
+- **설정이 없으면:** 필요한 파일과 샘플 응답을 알려 주고, 만들기 전에 먼저 물어봅니다.
+- **실행에 실패하면:** 시작 로그를 읽고 원인과 다음에 할 일을 알려 줍니다.
+
+`/nobackend empty`는 `empty` 시나리오로 시작합니다. 스킬은 `demo-mode` CLI를 실행하고, 묻지 않고 앱 코드를 고치지 않습니다. Claude Code가 실행할 명령의 승인을 물어봅니다(또는 권한에 `Bash(node */.claude/skills/nobackend/scripts/nobackend.mjs *)`를 허용하세요).
+
 ## 동작 방식
 
 1. `demo-mode run`이 `127.0.0.1`에 작은 HTTP 서버를 엽니다(기본 포트 4010, 사용 중이면 다음 빈 포트).

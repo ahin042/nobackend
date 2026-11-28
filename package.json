@@ -30,6 +30,8 @@
   "files": [
     "dist",
     "schema.json",
+    "skills",
+    "scripts/install-skill.mjs",
     "README.md",
     "README.ko.md",
     "LICENSE",
@@ -40,7 +42,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "install-skill": "node scripts/install-skill.mjs"
   },
   "workspaces": [
     "examples/*"

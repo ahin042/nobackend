@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `/nobackend` Claude Code skill (`skills/nobackend`, installed with `npm run install-skill`) that runs the demo-mode CLI.
+- `demo-mode status`: read-only JSON summary of the project (framework, dev command, config, routes, safety decision).
+
 ## 0.1.0
 
 - `init`, `run`, `start`, `add`, `record`, `list`, `validate` commands.

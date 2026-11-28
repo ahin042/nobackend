@@ -12,6 +12,25 @@ npx demo-mode run
 
 [한국어 README](README.ko.md)
 
+## Use it from Claude Code: `/nobackend`
+
+Install the skill once, then type `/nobackend` in Claude Code inside your project.
+
+```
+git clone <this repo> && cd <this repo>
+npm ci && npm run build
+npm run install-skill            # installs to ~/.claude/skills/nobackend
+```
+
+Use `npm run install-skill -- --project` (run it from your project folder) to install into that project's `.claude/skills/` instead. In Claude Code, run `/reload-skills` if `/nobackend` is not listed yet.
+
+What `/nobackend` does:
+- **Config exists:** starts your app with sample API responses and tells you the app URL and the `/__demo` page.
+- **No config:** tells you which files and sample responses are needed and asks before creating anything.
+- **It fails:** reads the start log and tells you the cause and what to do next.
+
+`/nobackend empty` starts with the `empty` scenario. The skill runs the `demo-mode` CLI and never edits your app code without asking. Claude Code asks you to approve the commands it runs (or allow `Bash(node */.claude/skills/nobackend/scripts/nobackend.mjs *)` in your permissions).
+
 ## How it works
 
 1. `demo-mode run` starts a small HTTP server on `127.0.0.1` (port 4010, or the next free port).

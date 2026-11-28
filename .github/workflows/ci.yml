@@ -34,5 +34,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # npm ci runs before dist/ exists, so the demo-mode bin link is missing. Relink it.
+      - run: npm rebuild
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e

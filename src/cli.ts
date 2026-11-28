@@ -7,6 +7,7 @@ import { CONFIG_FILE, TOOL_NAME } from './constants.js';
 import { DemoError } from './errors.js';
 import { loadFixtures } from './fixtures.js';
 import { addRoute, askInTerminal, runInit } from './init.js';
+import { runRecord } from './record.js';
 import { isCI } from './safety.js';
 import { consoleOutput, joinArgs, runDemo } from './run.js';
 import { resolveFixturesDir } from './server.js';
@@ -118,6 +119,12 @@ async function main(): Promise<number> {
         return 0;
       })(f),
     );
+
+  common(cli.command('record', 'Forward requests to the real backend and save the responses to demo/recorded/'))
+    .option('--target <url>', 'Real backend address, e.g. https://api.example.com')
+    .option('--port <port>', 'Preferred port (next free one is used if busy)')
+    .option('--host <host>', 'Interface to listen on (default 127.0.0.1)')
+    .action(run((f) => runRecord({ cwd, configPath: f.config, target: f.target, port: f.port, host: f.host, command })));
 
   common(cli.command('list', 'List registered routes')).action(run(cmdList));
   common(cli.command('validate', 'Check the config and sample files, then exit (for CI)')).action(run(cmdValidate));

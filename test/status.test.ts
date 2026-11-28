@@ -56,4 +56,15 @@ describe('collectStatus', () => {
     expect(s.devCommand).toBeNull();
     expect(s.devCommandProblem).toContain('dev');
   });
+
+  it('finds node_modules hoisted into a parent folder (workspaces)', async () => {
+    const root = await proj({ 'node_modules/.keep': '', 'packages/app/package.json': pkg });
+    const nested = await collectStatus(path.join(root, 'packages', 'app'), undefined, {});
+    expect(nested.dependenciesInstalled).toBe(true);
+  });
+
+  it('reports dependenciesInstalled false when no node_modules exists up the tree', async () => {
+    const s = await collectStatus(await proj({ 'package.json': pkg }), undefined, {});
+    expect(s.dependenciesInstalled).toBe(false);
+  });
 });

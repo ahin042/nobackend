@@ -1,6 +1,60 @@
-# demo-mode
+# nobackend
 
 백엔드 주소나 API 키가 없어도 샘플 API 응답으로 앱 화면을 확인합니다.
+Claude Code에서는 `/nobackend`로, 터미널에서는 CLI로 쓸 수 있습니다.
+
+[English README](README.md)
+
+> 프로젝트 이름은 **nobackend**입니다. 지금은 패키지와 명령줄 도구 이름이 `demo-mode`입니다.
+
+## `/nobackend` 스킬 설치 (Claude Code)
+
+Node.js 20 이상과 Claude Code가 필요합니다. 폴더가 두 개 나오므로 명령마다 어디서 실행하는지 적었습니다.
+
+- **저장소 폴더**: 이 저장소를 받은 폴더입니다(예시는 `~/nobackend`).
+- **앱 폴더**: 화면을 확인하려는 내 프로젝트입니다.
+
+| 순서 | 실행 위치 | 명령 |
+|---|---|---|
+| 1 | 아무 폴더 | `git clone https://github.com/ahin042/nobackend.git ~/nobackend` |
+| 2 | **저장소 폴더** | `cd ~/nobackend && npm ci && npm run build` |
+| 3 | **저장소 폴더** | `npm run install-skill` (`~/.claude/skills/nobackend`에 설치되어 모든 프로젝트에서 사용) |
+| 4 | **앱 폴더** | `npm install`(아직 안 했다면) 후 `claude` |
+| 5 | 앱 폴더에서 연 Claude Code | `/nobackend` 입력 |
+
+Claude Code에 `/nobackend`가 안 보이면 `/reload-skills`를 실행하세요.
+
+**한 프로젝트에만 설치하려면** 3번 대신 **앱 폴더**에서 아래를 실행합니다.
+
+```
+node ~/nobackend/scripts/install-skill.mjs --project
+```
+
+`npm run install-skill -- --project`는 쓰지 마세요. npm이 저장소 폴더 안에서 실행해서 스킬이 저장소에 설치됩니다.
+
+저장소 폴더는 지우지 마세요. 스킬이 그곳에서 빌드한 CLI(`dist/cli.js`)를 호출합니다. `git pull` 후에는 저장소 폴더에서 `npm run build`를 다시 하고, 저장소를 옮겼다면 3번을 다시 실행하세요.
+
+`/nobackend`가 하는 일:
+- **설정이 있으면:** 샘플 API 응답으로 앱을 실행하고, 앱 주소와 `/__demo` 페이지 주소를 알려 줍니다.
+- **설정이 없으면:** 필요한 파일과 샘플 응답을 알려 주고, 만들기 전에 먼저 물어봅니다. `/nobackend init`은 "만들어도 좋다"는 뜻입니다.
+- **실행에 실패하면:** 시작 로그를 읽고 원인과 다음에 할 일을 알려 줍니다.
+
+`/nobackend empty`는 `empty` 시나리오로 시작합니다. 스킬은 `demo-mode` CLI를 실행하고, 묻지 않고 앱 코드를 고치지 않습니다. Claude Code가 실행할 명령의 승인을 물어봅니다(또는 권한에 `Bash(node */.claude/skills/nobackend/scripts/nobackend.mjs *)`를 허용하세요). 앱은 API 주소를 환경변수에서 읽어야 합니다. "프레임워크 연결"을 보세요.
+
+**내 앱 없이 먼저 써 보기:** **저장소 폴더**에서 `cd examples/vite-react-books && npm run dev:demo`를 실행하고 Vite가 알려 주는 주소를 여세요. 예제에는 `.env` 파일이 없습니다.
+
+## Claude Code 없이 CLI로 쓰기
+
+**npm:** 아직 배포하지 않았습니다. 2026-11-29에 `npm view demo-mode`와 `npm view nobackend`가 모두 404를 반환해서, `npm install -D demo-mode`는 아직 동작하지 않습니다. 배포 전에는 묶음 파일로 설치하세요.
+
+| 실행 위치 | 명령 |
+|---|---|
+| **저장소 폴더** | `npm ci && npm run build && npm pack` (`demo-mode-0.1.0.tgz`가 만들어짐) |
+| **앱 폴더** | `npm install -D ~/nobackend/demo-mode-0.1.0.tgz` |
+| **앱 폴더** | `npx demo-mode init` |
+| **앱 폴더** | `npx demo-mode run` |
+
+npm에 배포된 뒤에는 **앱 폴더**에서 아래 3줄이면 됩니다.
 
 ```
 npm install -D demo-mode
@@ -8,28 +62,7 @@ npx demo-mode init
 npx demo-mode run
 ```
 
-`init`은 프레임워크를 감지해 설정 파일과 샘플 응답을 만들고, `run`은 로컬 서버와 `dev` 스크립트를 함께 실행하면서 앱의 API 주소를 그 서버로 향하게 합니다. 설치 없이 `npx demo-mode init`만으로도 시작할 수 있습니다.
-
-[English README](README.md)
-
-## Claude Code에서 쓰기: `/nobackend`
-
-스킬을 한 번 설치한 뒤, 프로젝트 폴더에서 Claude Code를 열고 `/nobackend`를 입력하세요.
-
-```
-git clone <이 저장소> && cd <이 저장소>
-npm ci && npm run build
-npm run install-skill            # ~/.claude/skills/nobackend 에 설치
-```
-
-프로젝트 폴더에서 `npm run install-skill -- --project`를 실행하면 그 프로젝트의 `.claude/skills/`에 설치합니다. Claude Code 목록에 `/nobackend`가 안 보이면 `/reload-skills`를 실행하세요.
-
-`/nobackend`가 하는 일:
-- **설정이 있으면:** 샘플 API 응답으로 앱을 실행하고, 앱 주소와 `/__demo` 페이지 주소를 알려 줍니다.
-- **설정이 없으면:** 필요한 파일과 샘플 응답을 알려 주고, 만들기 전에 먼저 물어봅니다.
-- **실행에 실패하면:** 시작 로그를 읽고 원인과 다음에 할 일을 알려 줍니다.
-
-`/nobackend empty`는 `empty` 시나리오로 시작합니다. 스킬은 `demo-mode` CLI를 실행하고, 묻지 않고 앱 코드를 고치지 않습니다. Claude Code가 실행할 명령의 승인을 물어봅니다(또는 권한에 `Bash(node */.claude/skills/nobackend/scripts/nobackend.mjs *)`를 허용하세요).
+`init`은 프레임워크를 감지해 설정 파일과 샘플 응답을 만들고, `run`은 로컬 서버와 `dev` 스크립트를 함께 실행하면서 앱의 API 주소를 그 서버로 향하게 합니다.
 
 ## 동작 방식
 

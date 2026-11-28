@@ -39,6 +39,14 @@ export interface Status {
   decision?: Decision;
 }
 
+/** True when node_modules exists here or in a parent folder (workspaces and monorepos hoist it). */
+function hasNodeModules(dir: string): boolean {
+  for (let d = path.resolve(dir); ; d = path.dirname(d)) {
+    if (existsSync(path.join(d, 'node_modules'))) return true;
+    if (path.dirname(d) === d) return false;
+  }
+}
+
 const messageOf = (err: unknown): string => (err instanceof DemoError ? err.format() : err instanceof Error ? err.message : String(err));
 
 /** Read-only look at the project: nothing is written, no server is started. */
@@ -61,7 +69,7 @@ export async function collectStatus(cwd: string, configPath: string | undefined,
     suggestedEnvVar: FRAMEWORKS[framework].envVar,
     packageManager: detectPackageManager(cwd),
     devCommand: null,
-    dependenciesInstalled: existsSync(path.join(cwd, 'node_modules')),
+    dependenciesInstalled: hasNodeModules(cwd),
     config: { exists: false, file: path.resolve(cwd, configPath ?? CONFIG_FILE), valid: false },
     routes: { count: 0, scenarios: [], warnings: [] },
     nodeEnv: env.NODE_ENV ?? null,

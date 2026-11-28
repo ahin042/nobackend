@@ -1,6 +1,60 @@
-# demo-mode
+# nobackend
 
-See your app with sample API responses — no backend URL, no API key.
+See your app with sample API responses. No backend URL, no API key.
+Use it from Claude Code with `/nobackend`, or from the terminal with the CLI.
+
+[한국어 README](README.ko.md)
+
+> The project is called **nobackend**. For now the package and the command-line tool are named `demo-mode`.
+
+## Install the `/nobackend` skill (Claude Code)
+
+You need Node.js 20+ and Claude Code. Two folders are involved, so each command says where to run it:
+
+- **Repo folder**: your copy of this repository (the examples use `~/nobackend`).
+- **App folder**: the project whose screen you want to see.
+
+| # | Run it in | Command |
+|---|---|---|
+| 1 | any folder | `git clone https://github.com/ahin042/nobackend.git ~/nobackend` |
+| 2 | **repo folder** | `cd ~/nobackend && npm ci && npm run build` |
+| 3 | **repo folder** | `npm run install-skill` (installs to `~/.claude/skills/nobackend`, usable in every project) |
+| 4 | **app folder** | `npm install` (if you have not yet), then `claude` |
+| 5 | Claude Code, in the app folder | type `/nobackend` |
+
+If `/nobackend` is not listed in Claude Code, run `/reload-skills`.
+
+**Install for one project only** (instead of step 3): run this in the **app folder**:
+
+```
+node ~/nobackend/scripts/install-skill.mjs --project
+```
+
+Do not use `npm run install-skill -- --project`. npm runs it inside the repo folder, so the skill would be installed into the repo.
+
+Keep the repo folder: the skill calls the CLI built there (`dist/cli.js`). After `git pull`, run `npm run build` again in the repo folder. If you move the repo, run step 3 again.
+
+What `/nobackend` does:
+- **Config exists:** starts your app with sample API responses and tells you the app URL and the `/__demo` page.
+- **No config:** tells you which files and sample responses are needed and asks before creating anything. `/nobackend init` means "yes, create them".
+- **It fails:** reads the start log and tells you the cause and what to do next.
+
+`/nobackend empty` starts with the `empty` scenario. The skill runs the `demo-mode` CLI and never edits your app code without asking. Claude Code asks you to approve the commands it runs (or allow `Bash(node */.claude/skills/nobackend/scripts/nobackend.mjs *)` in your permissions). Your app must read its API address from an environment variable; see "Connect your framework".
+
+**Try it without your own app:** in the **repo folder** run `cd examples/vite-react-books && npm run dev:demo`, then open the address Vite prints. The example has no `.env` file.
+
+## Use the CLI without Claude Code
+
+**npm:** not published yet. `npm view demo-mode` and `npm view nobackend` both returned 404 on 2026-11-29, so `npm install -D demo-mode` does not work yet. Until it is published, install from a packed file:
+
+| Run it in | Command |
+|---|---|
+| **repo folder** | `npm ci && npm run build && npm pack` (creates `demo-mode-0.1.0.tgz`) |
+| **app folder** | `npm install -D ~/nobackend/demo-mode-0.1.0.tgz` |
+| **app folder** | `npx demo-mode init` |
+| **app folder** | `npx demo-mode run` |
+
+Once the package is on npm, all you need in the **app folder** is:
 
 ```
 npm install -D demo-mode
@@ -8,28 +62,7 @@ npx demo-mode init
 npx demo-mode run
 ```
 
-`init` detects your framework and writes a config file plus a sample response. `run` starts a local server and your `dev` script, with your app's API address pointing at that server. You can also skip the install and start with `npx demo-mode init`.
-
-[한국어 README](README.ko.md)
-
-## Use it from Claude Code: `/nobackend`
-
-Install the skill once, then type `/nobackend` in Claude Code inside your project.
-
-```
-git clone <this repo> && cd <this repo>
-npm ci && npm run build
-npm run install-skill            # installs to ~/.claude/skills/nobackend
-```
-
-Use `npm run install-skill -- --project` (run it from your project folder) to install into that project's `.claude/skills/` instead. In Claude Code, run `/reload-skills` if `/nobackend` is not listed yet.
-
-What `/nobackend` does:
-- **Config exists:** starts your app with sample API responses and tells you the app URL and the `/__demo` page.
-- **No config:** tells you which files and sample responses are needed and asks before creating anything.
-- **It fails:** reads the start log and tells you the cause and what to do next.
-
-`/nobackend empty` starts with the `empty` scenario. The skill runs the `demo-mode` CLI and never edits your app code without asking. Claude Code asks you to approve the commands it runs (or allow `Bash(node */.claude/skills/nobackend/scripts/nobackend.mjs *)` in your permissions).
+`init` detects your framework and writes a config file plus a sample response. `run` starts a local server and your `dev` script, with your app's API address pointing at that server.
 
 ## How it works
 

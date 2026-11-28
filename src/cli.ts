@@ -2,10 +2,11 @@
 import path from 'node:path';
 import { cac } from 'cac';
 import pkg from '../package.json' with { type: 'json' };
-import { loadConfig } from './config.js';
+import { ConfigNotFoundError, loadConfig } from './config.js';
 import { CONFIG_FILE, TOOL_NAME } from './constants.js';
 import { DemoError } from './errors.js';
 import { loadFixtures } from './fixtures.js';
+import { addRoute, askInTerminal, runInit } from './init.js';
 import { isCI } from './safety.js';
 import { consoleOutput, joinArgs, runDemo } from './run.js';
 import { resolveFixturesDir } from './server.js';
@@ -64,17 +65,27 @@ async function main(): Promise<number> {
     code = await fn(flags);
   };
   const server = (mode: 'start' | 'run') =>
-    run((f) =>
-      runDemo({
+    run(async (f) => {
+      const opts = {
         mode, cwd, configPath: f.config, port: f.port, host: f.host, scenario: f.scenario, force: f.force, verbose: f.verbose, command,
-      }),
-    );
+      } as const;
+      try {
+        return await runDemo(opts);
+      } catch (err) {
+        if (!(err instanceof ConfigNotFoundError) || f.config) throw err;
+        const yes = f.yes || (await askInTerminal(`No ${CONFIG_FILE} found here. Run "${TOOL_NAME} init" now?`));
+        if (!yes) throw err;
+        await runInit({ cwd, yes: true, skipScripts: true });
+        return runDemo(opts);
+      }
+    });
 
   common(cli.command('start', 'Start only the demo server (run your app yourself)'))
     .option('--port <port>', 'Preferred port (next free one is used if busy)')
     .option('--host <host>', 'Interface to listen on (default 127.0.0.1)')
     .option('--scenario <name>', 'Use the routes of this scenario first')
     .option('--force', 'Override a real API address (never overrides NODE_ENV=production)')
+    .option('-y, --yes', 'Do not ask questions')
     .action(server('start'));
 
   common(cli.command('run', 'Start the demo server, then run your app with the API address set. Usage: run [-- <command>]'))
@@ -84,6 +95,29 @@ async function main(): Promise<number> {
     .option('--force', 'Override a real API address (never overrides NODE_ENV=production)')
     .option('-y, --yes', 'Do not ask questions')
     .action(server('run'));
+
+  cli
+    .command('init', 'Create the config file, the sample folder and a dev:demo script')
+    .option('-y, --yes', 'Do not ask questions')
+    .option('--verbose', 'Show stack traces')
+    .action(run(async (f) => {
+      const r = await runInit({ cwd, yes: f.yes });
+      const next = r.scriptAdded ? 'npm run dev:demo' : `npx ${TOOL_NAME} run`;
+      console.log(`Next: ${next}   (see the sample at /__demo)`);
+      return 0;
+    }));
+
+  cli
+    .command('add <method> <path>', 'Create an empty sample file for a route, e.g. add GET /users/:id')
+    .option('--config <path>', `Path to ${CONFIG_FILE}`)
+    .option('--verbose', 'Show stack traces')
+    .action((method: string, routePath: string, f: Flags) =>
+      run(async () => {
+        const r = await addRoute(cwd, f.config, method, routePath);
+        console.log(r.created ? `✓ Created ${r.file}\n  Put your sample response in it. No restart needed.` : `• ${r.file} already exists, left untouched`);
+        return 0;
+      })(f),
+    );
 
   common(cli.command('list', 'List registered routes')).action(run(cmdList));
   common(cli.command('validate', 'Check the config and sample files, then exit (for CI)')).action(run(cmdValidate));

@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "port": {
+      "default": 4010,
+      "description": "Preferred port. If busy, the next free port is used.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 65535
+    },
+    "host": {
+      "default": "127.0.0.1",
+      "description": "Interface to listen on. Keep 127.0.0.1 unless a phone/emulator must connect.",
+      "type": "string",
+      "minLength": 1
+    },
+    "basePath": {
+      "description": "URL prefix the app calls, e.g. /api.",
+      "type": "string"
+    },
+    "apiEnvVar": {
+      "default": "API_URL",
+      "description": "Environment variable your app reads its API base URL from.",
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+    },
+    "fixturesDir": {
+      "default": "demo",
+      "description": "Folder with sample responses.",
+      "type": "string",
+      "minLength": 1
+    },
+    "target": {
+      "default": null,
+      "description": "Real backend URL. Used by `record` and unmatched: \"proxy\" only.",
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uri"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "unmatched": {
+      "default": "404",
+      "description": "What to do with unregistered routes.",
+      "type": "string",
+      "enum": [
+        "404",
+        "proxy"
+      ]
+    },
+    "cors": {
+      "default": true,
+      "description": "Answer CORS preflight and add CORS headers.",
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}
